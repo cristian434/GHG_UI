@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Good.Lab — GHG Emissions Calculator (banner)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ── Good.Lab tokens (subset used by this banner) ── */
+  .gl-ghg{
+    --primary-royal-blue:#003581;
+    --primary-mint-green:#2DC9A0;
+    --secondary-periwinkle-blue:#7FA6DE;
+    --tints-periwinkle-blue-40:#B2CAEB;
+    --graphics-line:#E2E5E8;
+    --graphics-navy-overlay:#25364F;
+    --color-bg-surface:#FFFFFF; --color-bg-band:#EEF5FC; --color-bg-stage:#F7F6F4;
+    --color-bg-inverse:#0E1F35;
+    --color-text-primary:#0E0F11; --color-text-secondary:#5F6873; --color-text-muted:#868C94;
+    --color-text-heading:#0E1F35; --color-text-accent:#163E82; --color-text-link:#003581;
+    --color-text-inverse:#FFFFFF;
+    --color-border-default:#E2E5E8;
+    --elevation-hover:0 8px 24px rgba(14,31,53,.08);
+    --elevation-pop:0 16px 40px rgba(14,31,53,.14);
+    --radius-chip:4px; --radius-button:8px; --radius-card:16px; --radius-panel:20px;
+    --f-sans:'Figtree',Inter,system-ui,sans-serif;
+    --f-mono:'DM Mono',ui-monospace,monospace;
+    --ease:cubic-bezier(.22,.61,.36,1);
+    --ease-pop:cubic-bezier(.34,1.56,.64,1);
+
+    /* Chart series (as in the layout PDF) */
+    --s1:var(--primary-royal-blue);
+    --s2:var(--secondary-periwinkle-blue);
+    --s3:var(--primary-mint-green);
+    --track:#EEF0F2;
+  }
+
+  html,body{margin:0}
+  body{background:#fff}
+
+  /* ── Banner shell: responsive, max height 700px ── */
+  .gl-ghg{
+    position:relative;
+    box-sizing:border-box;
+    width:100%;
+    max-height:700px;
+    overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+    padding:48px 64px;
+    background:var(--color-bg-stage);
+    font-family:var(--f-sans);
+    -webkit-font-smoothing:antialiased;
+    color:var(--color-text-primary);
+    --sq:62px;
+  }
+  .gl-ghg *,.gl-ghg *::before,.gl-ghg *::after{box-sizing:border-box}
+  @media (max-width:939px){ .gl-ghg{padding:40px 32px} }
+  @media (max-width:639px){ .gl-ghg{padding:24px 16px} }
+
+  /* Pixel squares (background decoration) */
+  .gl-ghg__px{position:absolute;inset:0;pointer-events:none}
+  .gl-ghg__px i{
+    position:absolute;width:var(--sq);height:var(--sq);
+    background:var(--graphics-line);opacity:0;
+    transform:scale(.6);transition:opacity .5s var(--ease),transform .6s var(--ease);
+  }
+  .gl-ghg.is-in .gl-ghg__px i{opacity:.55;transform:none}
+  .gl-ghg__px i:nth-child(n){transition-delay:calc(var(--d,0) * 70ms)}
+
+  /* Stage = scaled UI box */
+  .gl-ghg__stage{position:relative;flex:none}
+  .gl-ui{
+    position:absolute;top:0;left:0;transform-origin:0 0;
+    display:flex;
+    width:1013px;
+    border-radius:22px;
+    background:var(--color-bg-band);
+    box-shadow:0 1px 2px rgba(14,31,53,.06), 0 24px 60px rgba(14,31,53,.12);
+    opacity:0;
+    translate:0 16px;
+    transition:opacity .5s var(--ease),translate .6s var(--ease);
+  }
+  .gl-ghg.is-in .gl-ui{opacity:1;translate:0 0}
+
+  /* ── Sidebar ── */
+  .gl-side{
+    flex:none;width:160px;
+    display:flex;flex-direction:column;
+    padding:22px 10px 12px;
+    background:var(--color-bg-inverse);
+    border-radius:22px 0 0 22px;
+    color:var(--color-text-inverse);
+  }
+  .gl-side__logo{display:block;width:72px;height:auto;margin:6px 0 40px 34px}
+  .gl-nav{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+  .gl-nav li{
+    display:flex;align-items:center;gap:9px;
+    padding:9px 12px;border-radius:6px;
+    font:500 9.5px/1.25 var(--f-sans);color:rgba(255,255,255,.92);
+    opacity:0;translate:-8px 0;
+    transition:opacity .4s var(--ease),translate .4s var(--ease);
+    transition-delay:calc(200ms + var(--i) * 50ms);
+  }
+  .gl-ghg.is-in .gl-nav li{opacity:1;translate:0 0}
+  .gl-nav li.is-active{background:var(--graphics-navy-overlay)}
+  .gl-nav svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .gl-user{
+    margin-top:auto;display:flex;align-items:center;gap:8px;
+    padding:9px 10px;border-radius:8px;background:var(--graphics-navy-overlay);
+  }
+  .gl-user__av{
+    flex:none;width:22px;height:22px;border-radius:50%;
+    display:grid;place-items:center;
+    background:var(--secondary-periwinkle-blue);color:#fff;font:600 7.5px/1 var(--f-sans);
+  }
+  .gl-user b{display:block;font:600 9px/1.2 var(--f-sans)}
+  .gl-user div span{display:block;font:400 7.5px/1.3 var(--f-sans);color:rgba(255,255,255,.7)}
+
+  /* ── Main area ── */
+  .gl-main{flex:1;min-width:0;padding:20px 20px 18px 18px;display:flex;flex-direction:column;gap:14px}
+  .gl-main__title{margin:0 0 0 1px;font:700 18px/24px var(--f-sans);letter-spacing:-.01em;color:var(--color-text-link)}
+  .gl-filter{
+    display:flex;align-items:center;gap:6px;
+    height:30px;padding:0 12px;border-radius:6px;background:var(--color-bg-surface);
+  }
+  .gl-filter__chip{
+    display:inline-flex;align-items:center;gap:4px;
+    height:16px;padding:0 5px;border:1px solid var(--color-border-default);border-radius:3px;
+    font:500 7px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--color-text-heading);
+  }
+  .gl-filter__chip svg{width:7px;height:7px;fill:none;stroke:currentColor;stroke-width:1.5}
+  .gl-filter__btn{width:14px;height:14px;border:1px solid var(--color-border-default);border-radius:3px;display:grid;place-items:center;color:var(--color-text-link)}
+  .gl-filter__btn svg{width:8px;height:8px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round}
+
+  .gl-grid{display:grid;grid-template-columns:440fr 359fr;gap:14px}
+
+  /* ── White cards (hover = replay + pop 5%) ── */
+  .gl-card{
+    position:relative;
+    background:var(--color-bg-surface);
+    border-radius:10px;
+    padding:20px 16px;
+    transition:transform .35s var(--ease-pop), box-shadow .35s var(--ease);
+    will-change:transform;
+  }
+  .gl-card:hover{transform:scale(1.05);box-shadow:var(--elevation-pop);z-index:2}
+  .gl-card__title{margin:0;font:600 13px/18px var(--f-sans);color:var(--color-text-link)}
+  .gl-card__sub{margin:4px 0 0;font:400 8.5px/12px var(--f-sans);color:var(--color-text-primary)}
+  .gl-card__sub b{font-weight:600}
+  .gl-num{font-variant-numeric:tabular-nums}
+
+  /* Scope breakdown */
+  .gl-scope{display:flex;flex-direction:column}
+  .gl-scope__body{flex:1;display:flex;align-items:center;gap:20px;padding:24px 0 8px}
+  .gl-donut{flex:none;width:160px;height:160px}
+  .gl-donut svg{display:block;width:100%;height:100%;overflow:visible}
+  .gl-donut .seg{
+    fill:none;stroke-width:26;
+    stroke-dasharray:var(--len) 1000;
+    transform-box:view-box;transform-origin:80px 80px;
+    transform:rotate(var(--rot));
+  }
+  .gl-donut .seg.s1{stroke:var(--s1)} .gl-donut .seg.s2{stroke:var(--s2)} .gl-donut .seg.s3{stroke:var(--s3)}
+  .gl-donut__ring{transform-box:view-box;transform-origin:80px 80px}
+
+  .gl-st{flex:1;min-width:0;font-size:9px}
+  .gl-st__head,.gl-st__row{display:grid;grid-template-columns:1.25fr 1fr .6fr;align-items:center}
+  .gl-st__head{
+    position:relative;height:16px;padding:0 6px;
+    font:500 6.5px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-heading);
+  }
+  .gl-st__head::before{content:"";position:absolute;inset:0;background:#F2F1EF;transform-origin:0 50%;z-index:0}
+  .gl-st__head span{position:relative}
+  .gl-st__head span:nth-child(2),.gl-st__row > :nth-child(2){text-align:center}
+  .gl-st__head span:nth-child(3),.gl-st__row > :nth-child(3){text-align:right}
+  .gl-st__row{height:23px;padding:0 6px;font:400 9.5px/1 var(--f-sans);color:var(--color-text-link)}
+  .gl-st__row:first-of-type{margin-top:4px}
+  .gl-st__row .mono{font:500 9.5px/1 var(--f-mono);color:var(--color-text-link)}
+  .gl-key{display:inline-flex;align-items:center;gap:7px}
+  .gl-key i{width:8px;height:8px;border-radius:1px;background:var(--c)}
+
+  /* Category emissions */
+  .gl-cat__list{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-direction:column;gap:0}
+  .gl-cat__list li{
+    display:grid;grid-template-columns:1fr 90px 44px;align-items:center;gap:10px;
+    height:32.5px;font:400 9px/1.2 var(--f-sans);color:var(--color-text-link);
+  }
+  .gl-cat__name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gl-bar{height:6px;border-radius:999px;background:var(--track);overflow:hidden}
+  .gl-bar i{display:block;height:100%;width:var(--w);border-radius:inherit;background:var(--c);transform-origin:0 50%}
+  .gl-cat__val{text-align:right;font:500 9.5px/1 var(--f-mono);color:var(--color-text-link)}
+
+  /* Emissions table */
+  .gl-table{padding:0;overflow:hidden}
+  .gl-tbl__head,.gl-tbl__row{
+    display:grid;grid-template-columns:98px 1fr 112px 98px 100px;align-items:center;
+    padding:0 18px;
+  }
+  .gl-tbl__head{
+    position:relative;height:25px;
+    font:500 7.5px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--color-text-heading);
+  }
+  .gl-tbl__head::before{content:"";position:absolute;inset:0;background:#F2F1EF;transform-origin:0 50%}
+  .gl-tbl__head span{position:relative}
+  .gl-tbl__row{position:relative;height:29px;font:400 9.5px/1 var(--f-sans);color:var(--color-text-link)}
+  .gl-tbl__row + .gl-tbl__row::before{
+    content:"";position:absolute;left:18px;right:18px;top:0;height:1px;background:var(--color-border-default);transform-origin:0 50%;
+  }
+  .gl-tbl__row .mono{font:500 9.5px/1 var(--f-mono)}
+  .gl-dots{display:flex;gap:3px}
+  .gl-dots i{width:7px;height:6px;border-radius:1.5px;background:var(--color-border-default);position:relative;overflow:hidden}
+  .gl-dots i.on::after{content:"";position:absolute;inset:0;background:var(--s3);border-radius:inherit}
+
+  /* Charts stay empty until the first play (no flash of the final state) */
+  .gl-card:not(.is-play) :is(.gl-donut, .gl-bar i, .gl-key i, .gl-dots i.on::after){visibility:hidden}
+
+  /* ── Play animations (re-triggered on view + hover) ── */
+  .is-play .seg{animation:gl-seg .9s var(--ease) both;animation-delay:var(--dl)}
+  @keyframes gl-seg{from{stroke-dasharray:0 1000}}
+  .is-play .gl-donut__ring{animation:gl-spin 1.4s var(--ease) both}
+  @keyframes gl-spin{from{transform:rotate(-70deg) scale(.86);opacity:.2}}
+
+  .is-play .gl-key i{animation:gl-pop .45s var(--ease-pop) both;animation-delay:calc(250ms + var(--k) * 120ms)}
+  @keyframes gl-pop{from{transform:scale(0);opacity:0}}
+
+  /* Entrance only (never replayed on hover): text rows + divider lines */
+  .gl-card:not(.is-intro) :is(.gl-st__row, .gl-cat__list li, .gl-tbl__row){opacity:0}
+  .is-intro .gl-tbl__row + .gl-tbl__row::before{animation:gl-line .7s var(--ease) both}
+  .is-intro .gl-tbl__row:nth-child(3)::before{animation-delay:.12s}
+  .is-intro .gl-tbl__row:nth-child(4)::before{animation-delay:.24s}
+  @keyframes gl-line{from{transform:scaleX(0)}}
+
+  .is-play .gl-bar i{animation:gl-line 1s var(--ease) both;animation-delay:calc(var(--k) * 80ms)}
+
+  .is-play .gl-dots i.on::after{animation:gl-dot .35s var(--ease-pop) both;animation-delay:calc(300ms + var(--k) * 90ms)}
+  @keyframes gl-dot{from{transform:scale(0);opacity:0}}
+
+  .is-intro .gl-st__row,.is-intro .gl-cat__list li,.is-intro .gl-tbl__row{animation:gl-fade .5s var(--ease) both;animation-delay:calc(var(--k,0) * 60ms)}
+  @keyframes gl-fade{from{opacity:0;transform:translateY(6px)}}
+
+  /* ── Responsive variants of the UI (picked by JS from banner width) ── */
+  /* Mobile: sidebar stays, collapsed to an icon rail */
+  .gl-ui[data-mode="compact"] .gl-side{width:76px;padding:22px 10px 12px;align-items:center}
+  .gl-ui[data-mode="compact"] .gl-side__logo{width:50px;margin:6px 0 34px}
+  .gl-ui[data-mode="compact"] .gl-nav li{font-size:0;line-height:0;justify-content:center;padding:11px 14px}
+  .gl-ui[data-mode="compact"] .gl-nav svg{width:16px;height:16px}
+  .gl-ui[data-mode="compact"] .gl-user{padding:8px;background:none}
+  .gl-ui[data-mode="compact"] .gl-user > div{display:none}
+  .gl-ui[data-mode="compact"] .gl-user__av{width:28px;height:28px;font-size:9px}
+  .gl-ui[data-mode="compact"] .gl-grid{grid-template-columns:1fr}
+  .gl-ui[data-mode="compact"] .gl-tbl__head,
+  .gl-ui[data-mode="compact"] .gl-tbl__row{grid-template-columns:66px 1fr 84px 76px;padding:0 16px}
+  .gl-ui[data-mode="compact"] .gl-tbl__head{letter-spacing:.08em}
+  .gl-ui[data-mode="compact"] .gl-tbl__row + .gl-tbl__row::before{left:16px;right:16px}
+  .gl-ui[data-mode="compact"] .gl-tbl__head > :nth-child(4),
+  .gl-ui[data-mode="compact"] .gl-tbl__row > :nth-child(4){display:none}
+  .gl-ui[data-mode="compact"] .gl-dots{gap:2px}
+
+  .gl-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  @media (prefers-reduced-motion:reduce){
+    .gl-ghg *,.gl-ghg *::before,.gl-ghg *::after{animation:none!important;transition:opacity .2s linear!important}
+    .gl-card:hover{transform:none}
+    .gl-ui{translate:none}
+  }
+</style>
+</head>
+<body>
+
+<section class="gl-ghg" id="gl-ghg" aria-label="Good.Lab GHG Emissions Calculator">
+  <div class="gl-ghg__px" aria-hidden="true"></div>
+
+  <p class="gl-sr">Good.Lab platform preview: GHG Emissions Calculator. Total 12,425 tCO2e: Scope 1 1,953, Scope 2 3,214, Scope 3 7,258. Top category: Location-based Purchased at 3,892 tCO2e.</p>
+
+  <div class="gl-ghg__stage" aria-hidden="true">
+    <div class="gl-ui" data-mode="full">
+
+      <!-- Sidebar -->
+      <aside class="gl-side">
+        <img class="gl-side__logo" src="assets/goodlab-wordmark.svg" alt="">
+        <ul class="gl-nav">
+          <li class="is-active" style="--i:0"><svg viewBox="0 0 16 16"><path d="M2 2v12h12"/><path d="M5 11V8M8 11V6M11 11V4"/></svg>GHG Emissions</li>
+          <li style="--i:1"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="3.5"/><circle cx="8" cy="8" r="1"/></svg>Materiality</li>
+          <li style="--i:2"><svg viewBox="0 0 16 16"><path d="M8 2 14 5 8 8 2 5Z"/><path d="m2 8 6 3 6-3M2 11l6 3 6-3"/></svg>Double Materiality</li>
+          <li style="--i:3"><svg viewBox="0 0 16 16"><path d="M4 13V8M8 13V3M12 13V6"/></svg>Benchmarks</li>
+          <li style="--i:4"><svg viewBox="0 0 16 16"><path d="M1.5 8.5h3l2-5 3 9 2-4h3"/></svg>Progress Assessment</li>
+          <li style="--i:5"><svg viewBox="0 0 16 16"><path d="M3 3h7a2.5 2.5 0 0 1 0 5H6a2.5 2.5 0 0 0 0 5h7"/><path d="m11 11 2 2-2 2"/></svg>Roadmap</li>
+          <li style="--i:6"><svg viewBox="0 0 16 16"><path d="M2 3h4a2 2 0 0 1 2 2v9a1.5 1.5 0 0 0-1.5-1.5H2ZM14 3h-4a2 2 0 0 0-2 2v9a1.5 1.5 0 0 1 1.5-1.5H14Z"/></svg>Resources</li>
+          <li style="--i:7"><svg viewBox="0 0 16 16"><path d="M3 13C3 7 7 3 13 3c0 6-4 10-10 10Z"/><path d="M3 13 9 7"/></svg>Climate Regulation<br>Solution</li>
+        </ul>
+        <div class="gl-user">
+          <span class="gl-user__av">JD</span>
+          <div><b>John Doe</b><span>Administrator</span></div>
+        </div>
+      </aside>
+
+      <!-- Main -->
+      <div class="gl-main">
+        <h2 class="gl-main__title">GHG Emissions Calculator</h2>
+
+        <div class="gl-filter">
+          <span class="gl-filter__chip">Filter categories (<span class="gl-num" data-count="20">20</span>)
+            <svg viewBox="0 0 8 8"><path d="m1.5 3 2.5 2.5L6.5 3"/></svg></span>
+          <span class="gl-filter__btn"><svg viewBox="0 0 10 10"><path d="M5 1.5v5M3 4.5l2 2 2-2M1.5 8.5h7"/></svg></span>
+        </div>
+
+        <div class="gl-grid">
+          <!-- Card 1: Scope breakdown -->
+          <article class="gl-card gl-scope" data-card>
+            <h3 class="gl-card__title">Scope Breakdown</h3>
+            <p class="gl-card__sub"><b>Total:</b> <span class="gl-num" data-count="12425">12,425</span> tCO2e</p>
+            <div class="gl-scope__body">
+              <div class="gl-donut">
+                <svg viewBox="0 0 160 160">
+                  <g class="gl-donut__ring">
+                    <!-- r = 67 → circumference ≈ 420.97. Split as in the layout PDF: Scope 3 40% · Scope 1 28% · Scope 2 32% -->
+                    <circle class="seg s3" cx="80" cy="80" r="67" style="--len:168.4;--rot:-130deg;--dl:0ms"/>
+                    <circle class="seg s1" cx="80" cy="80" r="67" style="--len:117.9;--rot:14deg;--dl:380ms"/>
+                    <circle class="seg s2" cx="80" cy="80" r="67" style="--len:134.7;--rot:114.8deg;--dl:680ms"/>
+                  </g>
+                </svg>
+              </div>
+              <div class="gl-st">
+                <div class="gl-st__head"><span>Scope</span><span>Total (tCO2e)</span><span>%</span></div>
+                <div class="gl-st__row" style="--k:1"><span class="gl-key" style="--k:0;--c:var(--s1)"><i></i>Scope 1</span><span class="mono gl-num" data-count="1953">1,953</span><span class="mono gl-num" data-count="30.5" data-dec="1" data-suffix="%">30.5%</span></div>
+                <div class="gl-st__row" style="--k:2"><span class="gl-key" style="--k:1;--c:var(--s2)"><i></i>Scope 2</span><span class="mono gl-num" data-count="3214">3,214</span><span class="mono gl-num" data-count="30.5" data-dec="1" data-suffix="%">30.5%</span></div>
+                <div class="gl-st__row" style="--k:3"><span class="gl-key" style="--k:2;--c:var(--s3)"><i></i>Scope 3</span><span class="mono gl-num" data-count="7258">7,258</span><span class="mono gl-num" data-count="30.5" data-dec="1" data-suffix="%">30.5%</span></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: Category emissions -->
+          <article class="gl-card gl-cat" data-card>
+            <h3 class="gl-card__title">Category Emissions</h3>
+            <p class="gl-card__sub">Top contributors by tCO2e</p>
+            <ul class="gl-cat__list">
+              <li style="--k:0"><span class="gl-cat__name">2.1 - Location-based Purchased</span><span class="gl-bar"><i style="--w:100%;--c:var(--s2);--k:0"></i></span><span class="gl-cat__val gl-num" data-count="3892">3,892</span></li>
+              <li style="--k:1"><span class="gl-cat__name">1.1 - Onsite Fuel</span><span class="gl-bar"><i style="--w:55.2%;--c:var(--s3);--k:1"></i></span><span class="gl-cat__val gl-num" data-count="2148">2,148</span></li>
+              <li style="--k:2"><span class="gl-cat__name">3.4 - Upstream Transportation</span><span class="gl-bar"><i style="--w:33.4%;--c:var(--s1);--k:2"></i></span><span class="gl-cat__val gl-num" data-count="1301">1,301</span></li>
+              <li style="--k:3"><span class="gl-cat__name">3.1 - Purchased Goods and Services</span><span class="gl-bar"><i style="--w:15.5%;--c:var(--s2);--k:3"></i></span><span class="gl-cat__val gl-num" data-count="604">604</span></li>
+              <li style="--k:4"><span class="gl-cat__name">1.2 - Vehicle Fuel</span><span class="gl-bar"><i style="--w:5.3%;--c:var(--s3);--k:4"></i></span><span class="gl-cat__val gl-num" data-count="208">208</span></li>
+              <li style="--k:5"><span class="gl-cat__name">3.6 - Business Travel</span><span class="gl-bar"><i style="--w:3.4%;--c:var(--s1);--k:5"></i></span><span class="gl-cat__val gl-num" data-count="132">132</span></li>
+              <li style="--k:6"><span class="gl-cat__name">3.7 - Employee Commuting</span><span class="gl-bar"><i style="--w:1.7%;--c:var(--tints-periwinkle-blue-40);--k:6"></i></span><span class="gl-cat__val gl-num" data-count="67">67</span></li>
+              <li style="--k:7"><span class="gl-cat__name">3.9 - Downstream Transportation</span><span class="gl-bar"><i style="--w:1.2%;--c:var(--s3);--k:7"></i></span><span class="gl-cat__val gl-num" data-count="27">27</span></li>
+            </ul>
+          </article>
+        </div>
+
+        <!-- Card 3: Emissions table -->
+        <article class="gl-card gl-table" data-card>
+          <div class="gl-tbl__head"><span>Scope</span><span>Category</span><span>Emissions</span><span>Priority</span><span>Completeness</span></div>
+          <div class="gl-tbl__row" style="--k:1">
+            <span class="gl-key" style="--k:0;--c:var(--s1)"><i></i>Scope 1</span><span>Onsite Fuel</span>
+            <span class="mono"><span class="gl-num" data-count="2148">2,148</span> tCO2e</span>
+            <span class="gl-dots" data-on="4"></span><span class="gl-dots" data-on="5"></span>
+          </div>
+          <div class="gl-tbl__row" style="--k:2">
+            <span class="gl-key" style="--k:1;--c:var(--s1)"><i></i>Scope 1</span><span>Vehicle Fuel</span>
+            <span class="mono"><span class="gl-num" data-count="208">208</span> tCO2e</span>
+            <span class="gl-dots" data-on="5"></span><span class="gl-dots" data-on="1"></span>
+          </div>
+          <div class="gl-tbl__row" style="--k:3">
+            <span class="gl-key" style="--k:2;--c:var(--s1)"><i></i>Scope 1</span><span>Fugitive Emissions</span>
+            <span class="mono"><span class="gl-num" data-count="208">208</span> tCO2e</span>
+            <span class="gl-dots" data-on="5"></span><span class="gl-dots" data-on="1"></span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  const banner = document.getElementById('gl-ghg');
+  const stage  = banner.querySelector('.gl-ghg__stage');
+  const ui     = banner.querySelector('.gl-ui');
+  const cards  = [...banner.querySelectorAll('[data-card]')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MAX_H  = 700;
+  const WIDTHS = {full:1013, compact:596};
+
+  /* Priority / completeness dot rows */
+  banner.querySelectorAll('.gl-dots').forEach(el=>{
+    const on = +el.dataset.on;
+    for(let i=0;i<5;i++){
+      const d = document.createElement('i');
+      if(i<on){ d.className='on'; d.style.setProperty('--k', i); }
+      el.appendChild(d);
+    }
+  });
+
+  /* Pixel squares: [col, row, corner] in square units */
+  const px = banner.querySelector('.gl-ghg__px');
+  [[1,0,'tr'],[0,1,'tr'],[1,2,'tr'],[0,3,'tr'],[0,4,'tr'],
+   [1,5,'bl'],[0,4,'bl'],[1,3,'bl'],[2,2,'bl'],[1,1,'bl'],[1,0,'bl'],[4,0,'bl']]
+  .forEach(([c,r,corner],i)=>{
+    const s = document.createElement('i');
+    s.style.setProperty('--d', i);
+    if(corner==='tr'){ s.style.right=`calc(var(--sq) * ${c})`; s.style.top=`calc(var(--sq) * ${r})`; }
+    else             { s.style.left =`calc(var(--sq) * ${c})`; s.style.bottom=`calc(var(--sq) * ${r})`; }
+    px.appendChild(s);
+  });
+
+  /* ── Responsive scale-to-fit ── */
+  function layout(){
+    const bw = banner.clientWidth;
+    const mode = bw < 640 ? 'compact' : 'full';
+    ui.dataset.mode = mode;
+    const W = WIDTHS[mode];
+    ui.style.width = W + 'px';
+    const H = ui.offsetHeight;
+    const cs = getComputedStyle(banner);
+    const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const s = Math.min((bw - padX) / W, (MAX_H - padY) / H, 1.15);
+    ui.style.transform = `scale(${s})`;
+    stage.style.width  = (W * s) + 'px';
+    stage.style.height = (H * s) + 'px';
+    const bh = Math.min(MAX_H, H * s + padY);
+    banner.style.setProperty('--sq', Math.max(28, Math.round(bh * .088)) + 'px');
+  }
+  let lastW = 0;
+  new ResizeObserver(()=>{ if(banner.clientWidth !== lastW){ lastW = banner.clientWidth; layout(); } }).observe(banner);
+  document.fonts && document.fonts.ready.then(layout);
+  layout();
+
+  /* ── Counters ── */
+  const fmt = (v, dec) => v.toLocaleString('en-US', {minimumFractionDigits:dec, maximumFractionDigits:dec});
+  function count(el, delay){
+    const to = parseFloat(el.dataset.count), dec = +(el.dataset.dec || 0), suf = el.dataset.suffix || '';
+    if(reduce){ el.textContent = fmt(to, dec) + suf; return; }
+    cancelAnimationFrame(el._raf); clearTimeout(el._t);
+    el.textContent = fmt(0, dec) + suf;
+    const dur = 1400;
+    el._t = setTimeout(()=>{
+      const t0 = performance.now();
+      const tick = now=>{
+        const p = Math.min(1, (now - t0) / dur);
+        const e = 1 - Math.pow(1 - p, 3);              // ease-out cubic
+        el.textContent = fmt(to * e, dec) + suf;
+        if(p < 1) el._raf = requestAnimationFrame(tick);
+      };
+      el._raf = requestAnimationFrame(tick);
+    }, delay);
+  }
+
+  if(!reduce) banner.querySelectorAll('[data-count]').forEach(el=>{
+    el.textContent = fmt(0, +(el.dataset.dec || 0)) + (el.dataset.suffix || '');
+  });
+
+  /* ── Replay a card: restart CSS animations + counters ── */
+  function play(scope){
+    scope.classList.remove('is-play');
+    void scope.offsetWidth;                            // restart keyframes
+    scope.classList.add('is-play');
+    scope.querySelectorAll('[data-count]').forEach((el,i)=>count(el, 80 + i * 40));
+  }
+
+  /* ── Loop: every card replays its stats every ~8s ──
+     Paused while a card is hovered (only that card animates) or the banner is off-screen. */
+  const LOOP_MS = 8000;
+  let loopTimer = null, hovered = null, visible = false, started = false;
+
+  function playAll(){
+    count(banner.querySelector('.gl-filter [data-count]'), 0);
+    cards.forEach((c,i)=>setTimeout(()=>{ if(!hovered) play(c); }, i * 180));
+  }
+  function startLoop(){
+    stopLoop();
+    if(reduce || !visible || hovered) return;
+    loopTimer = setInterval(playAll, LOOP_MS);
+  }
+  function stopLoop(){ clearInterval(loopTimer); loopTimer = null; }
+
+  /* First run when 40% of the banner is in view; loop runs only while visible */
+  const io = new IntersectionObserver(entries=>{
+    entries.forEach(en=>{
+      visible = en.isIntersecting;
+      if(!visible){ stopLoop(); return; }
+      if(!started){
+        started = true;
+        banner.classList.add('is-in');
+        setTimeout(()=>{
+          count(banner.querySelector('.gl-filter [data-count]'), 0);
+          cards.forEach((c,i)=>setTimeout(()=>{ c.classList.add('is-intro'); play(c); }, i * 180));
+          startLoop();
+        }, reduce ? 0 : 350);
+      } else {
+        startLoop();
+      }
+    });
+  }, {threshold:.4});
+  io.observe(banner);
+
+  /* Hover: only the hovered card replays (scale pop is CSS); leaving resumes the loop */
+  cards.forEach(c=>{
+    c.addEventListener('mouseenter', ()=>{
+      if(!started) return;
+      hovered = c; stopLoop(); play(c);
+    });
+    c.addEventListener('mouseleave', ()=>{
+      if(hovered === c) hovered = null;
+      startLoop();
+    });
+  });
+})();
+</script>
+</body>
+</html>
