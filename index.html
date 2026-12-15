@@ -136,16 +136,13 @@
 
   .gl-grid{display:grid;grid-template-columns:440fr 359fr;gap:14px}
 
-  /* ── White cards (hover = replay + pop 5%) ── */
+  /* ── White cards ── */
   .gl-card{
     position:relative;
     background:var(--color-bg-surface);
     border-radius:10px;
     padding:20px 16px;
-    transition:transform .35s var(--ease-pop), box-shadow .35s var(--ease);
-    will-change:transform;
   }
-  .gl-card:hover{transform:scale(1.05);box-shadow:var(--elevation-pop);z-index:2}
   .gl-card__title{margin:0;font:600 13px/18px var(--f-sans);color:var(--color-text-link)}
   .gl-card__sub{margin:4px 0 0;font:400 8.5px/12px var(--f-sans);color:var(--color-text-primary)}
   .gl-card__sub b{font-weight:600}
@@ -216,7 +213,7 @@
   /* Charts stay empty until the first play (no flash of the final state) */
   .gl-card:not(.is-play) :is(.gl-donut, .gl-bar i, .gl-key i, .gl-dots i.on::after){visibility:hidden}
 
-  /* ── Play animations (re-triggered on view + hover) ── */
+  /* ── Play animations (on view, then looped) ── */
   .is-play .seg{animation:gl-seg .9s var(--ease) both;animation-delay:var(--dl)}
   @keyframes gl-seg{from{stroke-dasharray:0 1000}}
   .is-play .gl-donut__ring{animation:gl-spin 1.4s var(--ease) both}
@@ -225,7 +222,7 @@
   .is-play .gl-key i{animation:gl-pop .45s var(--ease-pop) both;animation-delay:calc(250ms + var(--k) * 120ms)}
   @keyframes gl-pop{from{transform:scale(0);opacity:0}}
 
-  /* Entrance only (never replayed on hover): text rows + divider lines */
+  /* Entrance only (never looped): text rows + divider lines */
   .gl-card:not(.is-intro) :is(.gl-st__row, .gl-cat__list li, .gl-tbl__row){opacity:0}
   .is-intro .gl-tbl__row + .gl-tbl__row::before{animation:gl-line .7s var(--ease) both}
   .is-intro .gl-tbl__row:nth-child(3)::before{animation-delay:.12s}
@@ -262,7 +259,6 @@
 
   @media (prefers-reduced-motion:reduce){
     .gl-ghg *,.gl-ghg *::before,.gl-ghg *::after{animation:none!important;transition:opacity .2s linear!important}
-    .gl-card:hover{transform:none}
     .gl-ui{translate:none}
   }
 </style>
@@ -460,17 +456,17 @@
   }
 
   /* ── Loop: every card replays its stats every ~8s ──
-     Paused while a card is hovered (only that card animates) or the banner is off-screen. */
+     Paused while the banner is off-screen. */
   const LOOP_MS = 8000;
-  let loopTimer = null, hovered = null, visible = false, started = false;
+  let loopTimer = null, visible = false, started = false;
 
   function playAll(){
     count(banner.querySelector('.gl-filter [data-count]'), 0);
-    cards.forEach((c,i)=>setTimeout(()=>{ if(!hovered) play(c); }, i * 180));
+    cards.forEach((c,i)=>setTimeout(()=>play(c), i * 180));
   }
   function startLoop(){
     stopLoop();
-    if(reduce || !visible || hovered) return;
+    if(reduce || !visible) return;
     loopTimer = setInterval(playAll, LOOP_MS);
   }
   function stopLoop(){ clearInterval(loopTimer); loopTimer = null; }
@@ -495,17 +491,6 @@
   }, {threshold:.4});
   io.observe(banner);
 
-  /* Hover: only the hovered card replays (scale pop is CSS); leaving resumes the loop */
-  cards.forEach(c=>{
-    c.addEventListener('mouseenter', ()=>{
-      if(!started) return;
-      hovered = c; stopLoop(); play(c);
-    });
-    c.addEventListener('mouseleave', ()=>{
-      if(hovered === c) hovered = null;
-      startLoop();
-    });
-  });
 })();
 </script>
 </body>
